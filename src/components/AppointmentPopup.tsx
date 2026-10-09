@@ -87,15 +87,9 @@ export default function AppointmentPopup() {
           })
         });
 
-        if (!response.ok) {
-          let errMsg = "Failed to send request. Please try again.";
-          try {
-            const data = await response.json();
-            if (data && data.message) {
-              errMsg = data.message;
-            }
-          } catch (jsonErr) {}
-          throw new Error(errMsg);
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || data.success === "false" || data.success === false) {
+          throw new Error(data.message || "Failed to send request. Please try again.");
         }
 
         setIsSubmitting(false);
